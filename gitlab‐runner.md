@@ -3,7 +3,7 @@ Allows running _not_ the `gitlab-runner` itself in Nomad. Rather, the
 `gitlab-runner` is running on (any) one host. That `gitlab-runner` will the
 schedule Nomad job to execute. These jobs will execute the CI/CD from Gitlab.
 
-The `nomad-gitlab-runner` script runs a background Nomad job for the
+The `gitlab-runner` script runs a background Nomad job for the
 whole duration of Gitlab CI/CD task. There are 3 modes available that you
 can specify in configuration file: `raw_exec`, `exec` and `docker` mode.
 
@@ -49,17 +49,17 @@ the argument with the stage name.
       id = 27898742
       executor = "custom"
       [runners.custom]
-        config_exec = "nomad-gitlab-runner"
-        config_args = ["config"]
-        prepare_exec = "nomad-gitlab-runner"
-        prepare_args = ["prepare"]
-        run_exec = "nomad-gitlab-runner"
-        run_args = ["run"]
-        cleanup_exec = "nomad-gitlab-runner"
-        cleanup_args = ["cleanup"]
+        config_exec = "nomad-tools"
+        config_args = ["gitlab-runner", "config"]
+        prepare_exec = "nomad-tools"
+        prepare_args = ["gitlab-runner", "prepare"]
+        run_exec = "nomad-tools"
+        run_args = ["gitlab-runner", "run"]
+        cleanup_exec = "nomad-tools"
+        cleanup_args = ["gitlab-runner", "cleanup"]
 
 `nomad-gitlab-runner` uses configuration stores in `/etc/gitlab-runner/nomad-gitlab-runner.yml` file.
-Execute `nomad-gitlab-runner showconfig` to print current program
+Execute `nomad-tools gitlab-runner showconfig` to print current program
 configuration. The example shortest sensible needed configuration file is presented below.
 
     # /etc/gitlab-runner/nomad-gitlab-runner.yml
