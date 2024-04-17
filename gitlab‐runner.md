@@ -49,17 +49,17 @@ the argument with the stage name.
       id = 27898742
       executor = "custom"
       [runners.custom]
-        config_exec = "nomad-tools"
+        config_exec = "nomadtools"
         config_args = ["gitlab-runner", "config"]
-        prepare_exec = "nomad-tools"
+        prepare_exec = "nomadtools"
         prepare_args = ["gitlab-runner", "prepare"]
-        run_exec = "nomad-tools"
+        run_exec = "nomadtools"
         run_args = ["gitlab-runner", "run"]
-        cleanup_exec = "nomad-tools"
+        cleanup_exec = "nomadtools"
         cleanup_args = ["gitlab-runner", "cleanup"]
 
 `nomad-gitlab-runner` uses configuration stores in `/etc/gitlab-runner/nomad-gitlab-runner.yml` file.
-Execute `nomad-tools gitlab-runner showconfig` to print current program
+Execute `nomadtools gitlab-runner showconfig` to print current program
 configuration. The example shortest sensible needed configuration file is presented below.
 
     # /etc/gitlab-runner/nomad-gitlab-runner.yml
