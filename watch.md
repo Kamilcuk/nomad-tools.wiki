@@ -1,1 +1,1 @@
-a
+()[static/nomad-watch-run-compute.git]
