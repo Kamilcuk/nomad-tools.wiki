@@ -48,13 +48,60 @@ The following variables are available in the template:
 
 | variable | what | example |
 | --- | --- | --- |
-| g | A "global" variable with provided context. | {"JOB_NAME": "...", .... |
-| g.JOB_NAME | The job name for the job. Max 64 character, no special chars. Use this for the runner name to easily identify which job runs which runner. | GITHUBRUNNER-1-user-repo-description-that-fix |
-| g.ACCESS_TOKEN | Equal to CONFIG.github.token. | |
-| g.REPO_URL | The repository URL the runner will run for. | |
-| g.JOB_URL | The best efforted action run job URL that cause to run this job. May be empty and non-unique. | |
-| g.LABELS | Comma separated list of labels of the runner. | |
-| a | 
-| 
+| run | A "global" variable with provided context. | {"JOB_NAME": "...", .... |
+| run.JOB_NAME | The job name for the job. Max 64 character, no special chars. Use this for the runner name to easily identify which job runs which runner. | GITHUBRUNNER-1-user-repo-description-that-fix |
+| run.ACCESS_TOKEN | Equal to CONFIG.github.token. | |
+| run.REPO_URL | The repository URL the runner will run for. | |
+| run.JOB_URL | The best efforted action run job URL that cause to run this job. May be empty and non-unique. | |
+| run.LABELS | Comma separated list of labels of the runner. | |
+| arg | A dictionary of arguments passed with labels | |
 
+The command line tool `rendertemplate` can be used to check the resulting template value.
 
+# How to configure it?
+
+Create a file `config.yml` with the following content:
+
+```
+---
+github:
+  token: the_access_token_or_set_GH_TOKEN_env_variable
+repos:
+  # for single repos
+  - user/repo1
+  - user/repo2
+  # for all repositories of this user
+  - user
+```
+
+Run the command line:
+
+```
+nomadtools githubrunner -c ./config.yml run
+```
+
+And it should start running.
+
+# How to use it from Github workflow?
+
+The _default_ runner detects all labels with regex `nomadtools.*`.
+Following text is split on spaces and parsed as variable assignments.
+
+The default template takes following arguments:
+
+| argument | what | possible values |
+| --- | --- | --- |
+| imge | myoung34/github-runner | anything |
+| tag | The tag to use with myoung34/github-runner | see https://hub.docker.com/r/myoung34/github-runner/tags |
+| docker | =dind runs docker in docker, =host mounts /var/run/docker.sock | dind host |
+| cpu | | |
+| mem | | |
+| maxmem | | |
+| debug | | |
+
+Examples:
+
+```
+   runs_on: nomadtools tag=latest mem=160000 docker=host
+   runs_on: nomadtools tag=debian-sid mem=1000 maxmem=30000 docker=dind
+```
