@@ -4,4 +4,4 @@ aa
 
 aa
 
-![](static/nomad-watch-start-listen.git)
+![](static/nomad-watch-start-listen.gif)
