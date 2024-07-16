@@ -1,0 +1,4 @@
+- add nodeidtoname entry
+- watch: stupid log templating using .format() should definitely use jinja2 templating
+- cp: sometimes fails in dry run mode
+- gitlab-runner: should also maybe use jinja2 templates. The code generation there is impossible to maintain.
