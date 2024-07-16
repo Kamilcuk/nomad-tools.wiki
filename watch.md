@@ -95,4 +95,13 @@ Job has "finished starting" when the job has:
 - or have lifecycle prestart with sidecar = true
 - or have lifecycle poststart
 
-Nomad job has "finished 
+A Nomad job is "finished" when the job has:
+- no active deployments
+- no active evaluations
+- no active allocations
+
+An inactive deployment is a deployment with status cancelled, failed or successful.
+
+An active evaluation is a evaluation with status pending or blocked.
+
+An active allocation is an allocation with status pending or running.
