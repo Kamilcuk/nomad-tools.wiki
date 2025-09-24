@@ -50,7 +50,12 @@ default:
      services_privileged: true
 ```
 
-8. Confirm everything ok with `nomadtools gitlab-runner showconfig`
+8. Confirm everything ok with `nomadtools gitlab-runner showconfig`.
+9. For firewall-cmd I needed to run firewall-cmd --zone docker --add-interface nomad`
+
+## firewall-cmd
+
+I needed to run `firewall-cmd --zone docker --add-interface nomad` to add the nomad bridge interface to allow to access internet.
 
 # What is it
 
