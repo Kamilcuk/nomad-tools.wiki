@@ -1,7 +1,62 @@
+# How to register
+
+Check https://docs.gitlab.com/runner/register/
+
+1. In gitlab web go to build->runners and click "Create runner"
+2. Get the gitlab-runner registering command.
+3. Register runner with custom executor.
+4. Edit /etc/gitlab-runner/config.toml configuration file to add the runners.custom section.
+
+       ```
+        # /etc/gitlab-runner/runner.toml
+        [[runners]]
+          id = 27898742
+          executor = "custom"
+          [runners.custom]
+            config_exec = "nomadtools"
+            config_args = ["gitlab-runner", "config"]
+            prepare_exec = "nomadtools"
+            prepare_args = ["gitlab-runner", "prepare"]
+            run_exec = "nomadtools"
+            run_args = ["gitlab-runner", "run"]
+            cleanup_exec = "nomadtools"
+            cleanup_args = ["gitlab-runner", "cleanup"]
+        ```
+
+5. Create gitlabrunner Nomad namespace `nomad namespace apply gitlabrunner`
+6. Create Nomad policy that is able to execute `nomad alloc exec` and `nomad acl policy apply gitlabrunner gitlabrunner.policy.hcl` it.
+
+```
+    namespace "gitlabrunner" {
+        # For creating jobs.
+        policy = "write"
+        # To allow 'raw_exec' to execute anything.
+        capabilities = ["alloc-node-exec"]
+    }
+```
+
+6. Create nomad token with gitlabrunner policy `nomad acl token create -policy=gitlabrunner`.
+7. Create /etc/gitlab-runner/nomad-gitlab-runner.yml file with the following content:
+
+```
+---
+default:
+  # You can use any NOMAD_* variables here.
+  NOMAD_TOKEN: "<token>"
+  NOMAD_NAMESPACE: gitlabrunner
+  CPU: 2048
+  MemoryMB: 2048
+  docker:
+     services_privileged: true
+```
+
+8. Confirm everything ok with `nomadtools gitlab-runner showconfig`
+
+# What is it
 
 Allows running _not_ the `gitlab-runner` itself in Nomad. Rather, the
-`gitlab-runner` is running on (any) one host. That `gitlab-runner` will the
-schedule Nomad job to execute. These jobs will execute the CI/CD from Gitlab.
+`gitlab-runner` is running on (any) one host. That `gitlab-runner` will
+schedule Nomad jobs to execute. These jobs will execute the CI/CD from Gitlab.
 
 The `gitlab-runner` script runs a background Nomad job for the
 whole duration of Gitlab CI/CD task. There are 3 modes available that you
@@ -40,25 +95,9 @@ inside to connect to docker. Additionally, Nomad has to support
 'bridge' docker network driver for Nomad to start the job. See
 https://developer.hashicorp.com/nomad/docs/networking#bridge-networking .
 
-Below is an example `/etc/gitlab-runner/config.toml` configuration file
-to work with `nomad-gitlab-runner`. Just execute it on each stage and pass
-the argument with the stage name.
+# Configuration
 
-    # /etc/gitlab-runner/runner.toml
-    [[runners]]
-      id = 27898742
-      executor = "custom"
-      [runners.custom]
-        config_exec = "nomadtools"
-        config_args = ["gitlab-runner", "config"]
-        prepare_exec = "nomadtools"
-        prepare_args = ["gitlab-runner", "prepare"]
-        run_exec = "nomadtools"
-        run_args = ["gitlab-runner", "run"]
-        cleanup_exec = "nomadtools"
-        cleanup_args = ["gitlab-runner", "cleanup"]
-
-`nomad-gitlab-runner` uses configuration stores in `/etc/gitlab-runner/nomad-gitlab-runner.yml` file.
+`nomad-gitlab-runner` uses configuration stored in `/etc/gitlab-runner/nomad-gitlab-runner.yml` file.
 Execute `nomadtools gitlab-runner showconfig` to print current program
 configuration. The example shortest sensible needed configuration file is presented below.
 
@@ -82,7 +121,7 @@ This is another longer example of configuration file with some comments:
       # You can use NOMAD_* variables here.
       NOMAD_TOKEN: "12345"
       NOMAD_NAMESPACE: gitlabrunner
-    27898742
+    27898742:
       mode: docker
       CPU: 2048
       MemoryMB: 2048
@@ -139,13 +178,3 @@ the certificates between client and server.
         - docker info
         - docker run -ti --rm alpine echo hello world
 
-`nomad-gitlab-runner` requires to be able to `nomad alloc exec` in Nomad
-policy. I recommend `gitlabrunner` namespace name. The policy might look
-like the following:
-
-    namespace "gitlabrunner" {
-        # For creating jobs.
-        policy = "write"
-        # To alloc 'raw_exec' to execute anything.
-        capabilities = ["alloc-node-exec"]
-    }
